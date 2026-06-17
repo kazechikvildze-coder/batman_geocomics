@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Batman — კომიქსების გზამკვლევი</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black:   #0a0a0f;
+    --deep:    #111118;
+    --panel:   #16161f;
+    --border:  #252535;
+    --yellow:  #f5c518;
+    --amber:   #e8a800;
+    --dim:     #6b6b80;
+    --body:    #b0b0c8;
+    --white:   #eeeef8;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--body);
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 110%, rgba(245,197,24,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(245,197,24,0.03) 0%, transparent 70%);
+  }
+
+  /* bat signal SVG */
+  .bat-signal {
+    position: absolute;
+    bottom: -10%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 700px;
+    height: 700px;
+    opacity: 0.07;
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.05; transform: translateX(-50%) scale(1); }
+    50%       { opacity: 0.12; transform: translateX(-50%) scale(1.04); }
+  }
+
+  .hero-eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 18vw, 14rem);
+    letter-spacing: 0.04em;
+    line-height: 0.88;
+    color: var(--white);
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero-title span {
+    color: var(--yellow);
+    display: block;
+  }
+
+  .hero-sub {
+    margin-top: 2rem;
+    font-size: 1rem;
+    color: var(--dim);
+    max-width: 420px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.7s forwards;
+  }
+
+  .hero-cta {
+    margin-top: 3rem;
+    display: inline-block;
+    padding: 0.85rem 2.5rem;
+    border: 1px solid var(--yellow);
+    color: var(--yellow);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.25s, color 0.25s;
+    opacity: 0;
+    animation: fadeUp 0.8s 1s forwards;
+  }
+
+  .hero-cta:hover {
+    background: var(--yellow);
+    color: var(--black);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── SECTIONS ─── */
+  .section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 6rem 2rem;
+  }
+
+  .section-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 0.6rem;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 3.5rem;
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ─── COMIC CARDS ─── */
+  .comics-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .comic-item {
+    display: grid;
+    grid-template-columns: 3rem 1fr auto;
+    align-items: start;
+    gap: 1.5rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--border);
+    cursor: default;
+    transition: background 0.2s;
+    border-radius: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .comic-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--yellow);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .comic-item:hover::before { transform: scaleY(1); }
+
+  .comic-item:hover { background: rgba(245,197,24,0.03); }
+
+  .comic-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    color: var(--border);
+    line-height: 1;
+    padding-top: 0.1rem;
+    transition: color 0.3s;
+    user-select: none;
+  }
+
+  .comic-item:hover .comic-num { color: var(--yellow); }
+
+  .comic-body {}
+
+  .comic-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    color: var(--white);
+    letter-spacing: 0.03em;
+    line-height: 1.1;
+    margin-bottom: 0.3rem;
+  }
+
+  .comic-author {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 0.6rem;
+  }
+
+  .comic-desc {
+    font-size: 0.88rem;
+    color: var(--body);
+    max-width: 560px;
+  }
+
+  .comic-badge {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+    margin-top: 0.25rem;
+    align-self: start;
+  }
+
+  .badge-start   { color: #4ade80; }
+  .badge-mid     { color: var(--yellow); }
+  .badge-adv     { color: #f87171; }
+  .badge-bonus   { color: #a78bfa; }
+
+  /* ─── TIER HEADER ─── */
+  .tier-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    padding-top: 3rem;
+  }
+
+  .tier-icon {
+    font-size: 1.4rem;
+  }
+
+  .tier-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--white);
+    letter-spacing: 0.06em;
+  }
+
+  .tier-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ─── TIP BOX ─── */
+  .tip-box {
+    margin-top: 5rem;
+    border: 1px solid var(--yellow);
+    padding: 2rem 2.5rem;
+    position: relative;
+    background: rgba(245,197,24,0.03);
+  }
+
+  .tip-box::before {
+    content: '★';
+    position: absolute;
+    top: -0.75rem;
+    left: 2rem;
+    background: var(--black);
+    padding: 0 0.5rem;
+    color: var(--yellow);
+    font-size: 0.9rem;
+  }
+
+  .tip-box-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: var(--yellow);
+    margin-bottom: 0.5rem;
+  }
+
+  .tip-box p { font-size: 0.9rem; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    text-align: center;
+    padding: 4rem 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+  }
+
+  footer span { color: var(--yellow); }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* stagger children */
+  .comic-item { opacity: 0; transform: translateY(20px); }
+  .comic-item.visible { opacity: 1; transform: translateY(0); }
+  .comic-item { transition: opacity 0.5s ease, transform 0.5s ease, background 0.2s; }
+
+</style>
+</head>
+<body>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <!-- Bat Signal SVG -->
+  <svg class="bat-signal" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="100" r="90" stroke="#f5c518" stroke-width="1.5"/>
+    <circle cx="100" cy="100" r="70" stroke="#f5c518" stroke-width="0.5" stroke-dasharray="4 4"/>
+    <path d="M100 60 C80 60 60 75 55 90 C65 85 75 88 80 95 C70 95 60 100 58 110 C68 105 80 108 85 118 C88 112 94 108 100 108 C106 108 112 112 115 118 C120 108 132 105 142 110 C140 100 130 95 120 95 C125 88 135 85 145 90 C140 75 120 60 100 60Z" fill="#f5c518"/>
+  </svg>
+
+  <p class="hero-eyebrow">სრული გზამკვლევი</p>
+  <h1 class="hero-title">BAT<span>MAN</span></h1>
+  <p class="hero-sub">საუკეთესო კომიქსები — დამწყებიდან მოწინავემდე, სწორი თანმიმდევრობით.</p>
+  <a href="#comics" class="hero-cta">დაიწყე კითხვა</a>
+</section>
+
+<!-- ─── COMICS ─── -->
+<div id="comics">
+  <div class="divider"></div>
+
+  <div class="section">
+    <p class="section-label reveal">კომიქსების სია</p>
+    <h2 class="section-title reveal">სად დავიწყო?</h2>
+
+    <!-- TIER 1 -->
+    <div class="tier-header reveal">
+      <span class="tier-icon">🦇</span>
+      <span class="tier-name">დამწყებთათვის</span>
+      <div class="tier-line"></div>
+    </div>
+
+    <div class="comics-list">
+
+      <div class="comic-item">
+        <div class="comic-num">01</div>
+        <div class="comic-body">
+          <div class="comic-title">Batman: Year One</div>
+          <div class="comic-author">Frank Miller · 1987</div>
+          <div class="comic-desc">აბსოლუტური საწყისი წერტილი. ამბავი იმის შესახებ, თუ როგორ გახდა Bruce Wayne Batman — ბნელი, რეალისტური, ულამაზესი.</div>
+        </div>
+        <div class="comic-badge badge-start">საწყისი</div>
+      </div>
+
+      <div class="comic-item">
+        <div class="comic-num">02</div>
+        <div class="comic-body">
+          <div class="comic-title">The Long Halloween</div>
+          <div class="comic-author">Jeph Loeb · 1996</div>
+          <div class="comic-desc">დეტექტიური ისტორია — ვინ კლავს Gotham-ის მობოსებს? Two-Face, Joker, Catwoman — ყველა ერთ სცენაზე. კინოს დონის სიუჟეტი.</div>
+        </div>
+        <div class="comic-badge badge-start">საწყისი</div>
+      </div>
+
+      <div class="comic-item">
+        <div class="comic-num">03</div>
+        <div class="comic-body">
+          <div class="comic-title">Dark Victory</div>
+          <div class="comic-author">Jeph Loeb · 1999</div>
+          <div class="comic-desc">Long Halloween-ის პირდაპირი გაგრძელება. Robin-ის წარმოშობა და ახალი მკვლელი Gotham-ის ქუჩებში. ვერ გააჩერებ.</div>
+        </div>
+        <div class="comic-badge badge-start">საწყისი</div>
+      </div>
+
+      <div class="comic-item">
+        <div class="comic-num">04</div>
+        <div class="comic-body">
+          <div class="comic-title">Batman: Hush</div>
+          <div class="comic-author">Jeph Loeb · 2002</div>
+          <div class="comic-desc">Batman-ის მთელი rogues gallery ერთ ისტორიაში. Jim Lee-ს ნახატი განსაცვიფრებელია. ახალი საიდუმლო მტერი — Hush.</div>
+        </div>
+        <div class="comic-badge badge-start">საწყისი</div>
+      </div>
+
+    </div>
+
+    <!-- TIER 2 -->
+    <div class="tier-header reveal">
+      <span class="tier-icon">🔥</span>
+      <span class="tier-name">შემდეგი დონე</span>
+      <div class="tier-line"></div>
+    </div>
+
+    <div class="comics-list">
+
+      <div class="comic-item">
+        <div class="comic-num">05</div>
+        <div class="comic-body">
+          <div class="comic-title">The Killing Joke</div>
+          <div class="comic-author">Alan Moore · 1988</div>
+          <div class="comic-desc">Joker-ის ყველაზე ღრმა, ყველაზე სასტიკი ისტორია. ერთი ცუდი დღე ყველაფერს ცვლის. Batman–Joker კავშირი სულ სხვა სინათლეზე.</div>
+        </div>
+        <div class="comic-badge badge-mid">შუა</div>
+      </div>
+
+      <div class="comic-item">
+        <div class="comic-num">06</div>
+        <div class="comic-body">
+          <div class="comic-title">A Death in the Family</div>
+          <div class="comic-author">Jim Starlin · 1988</div>
+          <div class="comic-desc">მკითხველებმა ხმით გადაწყვიტეს Jason Todd-ის ბედი. შედეგი — Batman-ის ყველაზე მძიმე ტრავმა. საკვანძო ისტორია.</div>
+        </div>
+        <div class="comic-badge badge-mid">შუა</div>
+      </div>
+
+      <div class="comic-item">
+        <div class="comic-num">07</div>
+        <div class="comic-body">
+          <div class="comic-title">Knightfall</div>
+          <div class="comic-author">Various · 1993</div>
+          <div class="comic-desc">Bane ათავისუფლებს Arkham-ს, გამოფიტავს Batman-ს, და ამსხვრევს ხერხემალს. სამნაწილიანი ეპოსი — Knightfall, Knightquest, KnightsEnd.</div>
+        </div>
+        <div class="comic-badge badge-mid">შუა</div>
+      </div>
+
+      <div class="comic-item">
+        <div class="comic-num">08</div>
+        <div class="comic-body">
+          <div class="comic-title">No Man's Land</div>
+          <div class="comic-author">Various · 1999</div>
+          <div class="comic-desc">მიწისძვრა ანადგურებს Gotham-ს. მთავრობა ტოვებს ქალაქს. Batman ხელახლა ებრძვის ტერიტორიისთვის ვილანებს. გრანდიოზული.</div>
+        </div>
+        <div class="comic-badge badge-mid">შუა</div>
+      </div>
+
+    </div>
+
+    <!-- TIER 3 -->
+    <div class="tier-header reveal">
+      <span class="tier-icon">💀</span>
+      <span class="tier-name">მოწინავე / თანამედროვე</span>
+      <div class="tier-line"></div>
+    </div>
+
+    <div class="comics-list">
+
+      <div class="comic-item">
+        <div class="comic-num">09</div>
+        <div class="comic-body">
+          <div class="comic-title">Under the Red Hood</div>
+          <div class="comic-author">Judd Winick · 2004</div>
+          <div class="comic-desc">ახალი მეომარი Gotham-ში — Red Hood. ვინ არის? Batman-ის ყველაზე მტკივნეული შეხვედრა. ემოციურად განსაცვიფრებელი.</div>
+        </div>
+        <div class="comic-badge badge-adv">მოწინავე</div>
+      </div>
+
+      <div class="comic-item">
+        <div class="comic-num">10</div>
+        <div class="comic-body">
+          <div class="comic-title">The Black Mirror</div>
+          <div class="comic-author">Scott Snyder · 2011</div>
+          <div class="comic-desc">Dick Grayson ატარებს Batman-ის ქამარს. Gotham-ი სარკეა — ყველაფერი ბნელდება. Snyder-ის შედევრი, ფსიქოლოგიური horror-ის ელემენტებით.</div>
+        </div>
+        <div class="comic-badge badge-adv">მოწინავე</div>
+      </div>
+
+      <div class="comic-item">
+        <div class="comic-num">11</div>
+        <div class="comic-body">
+          <div class="comic-title">Court of Owls</div>
+          <div class="comic-author">Scott Snyder · 2012</div>
+          <div class="comic-desc">Gotham-ი მართავს ფარულ საზოგადოებას — Owls. Batman-ი ვერ ენდობა საკუთარ ქალაქს. თანამედროვე ეპოქის ბოლო სიტყვა.</div>
+        </div>
+        <div class="comic-badge badge-adv">მოწინავე</div>
+      </div>
+
+      <div class="comic-item">
+        <div class="comic-num">12</div>
+        <div class="comic-body">
+          <div class="comic-title">Zero Year</div>
+          <div class="comic-author">Scott Snyder · 2013</div>
+          <div class="comic-desc">Year One-ის ხელახალი გადაწერა — ახალი ვარაუდები, Red Hood Gang, Riddler-ი. ვიზუალურად ყველაზე ბრწყინვალე Batman-ის ისტორია.</div>
+        </div>
+        <div class="comic-badge badge-adv">მოწინავე</div>
+      </div>
+
+      <div class="comic-item">
+        <div class="comic-num">13</div>
+        <div class="comic-body">
+          <div class="comic-title">Endgame</div>
+          <div class="comic-author">Scott Snyder · 2015</div>
+          <div class="comic-desc">Joker-ი ბრუნდება — სამუდამოდ. Batman-ისა და Joker-ის ბოლო შეხვედრა. Snyder-ის ეპოქის გამაოგნებელი დასასრული.</div>
+        </div>
+        <div class="comic-badge badge-adv">მოწინავე</div>
+      </div>
+
+    </div>
+
+    <!-- TIER BONUS -->
+    <div class="tier-header reveal">
+      <span class="tier-icon">⭐</span>
+      <span class="tier-name">ბონუს რეკომენდაციები</span>
+      <div class="tier-line"></div>
+    </div>
+
+    <div class="comics-list">
+
+      <div class="comic-item">
+        <div class="comic-num">+</div>
+        <div class="comic-body">
+          <div class="comic-title">Arkham Asylum</div>
+          <div class="comic-author">Grant Morrison · 1989</div>
+          <div class="comic-desc">სიურეალისტური, ფსიქოდელიური Batman. Dave McKean-ის ხელოვნება ინახება გამოფენებზე. სულ სხვა განწყობა — ბნელი, სიზმრის მსგავსი.</div>
+        </div>
+        <div class="comic-badge badge-bonus">ბონუსი</div>
+      </div>
+
+      <div class="comic-item">
+        <div class="comic-num">+</div>
+        <div class="comic-body">
+          <div class="comic-title">The Dark Knight Returns</div>
+          <div class="comic-author">Frank Miller · 1986</div>
+          <div class="comic-desc">55 წლის Batman ბრუნდება. დისტოპიური მომავალი, Superman-სთან დაპირისპირება. კომიქსების ისტორიის ერთ-ერთი ყველაზე გავლენიანი ნაწარმოები.</div>
+        </div>
+        <div class="comic-badge badge-bonus">ბონუსი</div>
+      </div>
+
+    </div>
+
+    <!-- TIP BOX -->
+    <div class="tip-box reveal">
+      <div class="tip-box-title">სად დავიწყო? — მოკლე პასუხი</div>
+      <p>Year One → The Long Halloween → The Killing Joke — ეს სამი კომიქსი სრულ საფუძველს მოგცემს Batman-ის სამყაროში. შემდეგ შეგიძლია ნებისმიერ მიმართულებით გააგრძელო.</p>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <p>გაკეთებულია <span>♥</span> Batman-ის ფანის მიერ &nbsp;·&nbsp; Gotham City, 2026</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), e.target.dataset.delay || 0);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Stagger comic items
+  let delay = 0;
+  document.querySelectorAll('.comic-item').forEach((el, i) => {
+    el.dataset.delay = delay;
+    el.style.transitionDelay = (delay / 1000) + 's';
+    delay += 80;
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
